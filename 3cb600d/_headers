@@ -1,0 +1,15 @@
+# Chain Escape PRIVATE QA site - static host headers (Netlify / Cloudflare-style "_headers"; ignored by other hosts).
+# Every file is revalidated on each load (no stale index.pck after a redeploy); not cross-origin isolated (not needed).
+/*
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+/index.wasm
+  Content-Type: application/wasm
+/index.pck
+  Content-Type: application/octet-stream
+/index.js
+  Content-Type: text/javascript; charset=utf-8
+/index.audio.worklet.js
+  Content-Type: text/javascript; charset=utf-8

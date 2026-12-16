@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Chain Escape QA 3cb600d - site check</title>
+<style>body{font:16px/1.45 -apple-system,system-ui,sans-serif;margin:0;padding:16px;background:#f6f4fb;color:#1e1b2e}
+h1{font-size:20px;margin:0 0 4px}.qa{display:inline-block;background:#8b1d21;color:#fff;font:600 12px system-ui;padding:3px 7px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}td{border-bottom:1px solid #ddd;padding:5px 4px;word-break:break-all}
+.ok{color:#126b2c;font-weight:700}.bad{color:#b3141b;font-weight:700}#verdict{font-size:18px;margin:14px 0;padding:12px;border-radius:10px;background:#fff}
+a.btn{display:block;text-align:center;background:#ff5a1f;color:#fff;text-decoration:none;font-weight:800;padding:14px;border-radius:14px;margin-top:12px}</style></head>
+<body><span class="qa">QA &bull; NOT A RELEASE</span><h1>Chain Escape QA build 3cb600d &mdash; site check</h1>
+<p>This page checks that every file of the game on this site is exactly the tested QA build, then links to the game. Nothing is sent anywhere.</p>
+<p><b>Build 3cb600d</b> (B1 timer orange #A84A00, B3 &#9733; / &#10003; font). The address must end in <b>/3cb600d/verify.html</b>.</p>
+<div id="verdict">Checking&hellip;</div><table id="t"><tr><td>file</td><td>result</td><td>type / encoding / cache</td></tr></table>
+<div id="env"></div><a class="btn" id="go" href="index.html" style="display:none">OPEN THE GAME</a>
+<script>
+const EXPECTED = {"index.html": ["1d6862ba3787e88fce6674f140ce6d4a182dba8e3d2aa03016233c36a962aab1", 54416], "index.js": ["8b649683883a8be172e229a0479503d50cd5245ebf87aa71fda70bf720824075", 331495], "index.wasm": ["fe5cebc590758c10bc4469be5a591e28edbde5ec8f458f21baeb83db50d028b9", 35376909], "index.pck": ["13bebafdfcaaab6a3a2fce2f37f7e182d5a82fee70ea7889364ab1bbf38c176e", 4726080], "index.audio.worklet.js": ["5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3", 7298], "index.png": ["3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e", 21443], "index.icon.png": ["f9f6990c719335df8ee5bcc6bf166bd112e8260a0f77069d9711a9dcbe9a569e", 6345], "index.apple-touch-icon.png": ["145ef7fcf73eca9a762b6cc63df5d96f9ab78fe935b3fe14ad50403f0d35a11a", 5228]};
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+(async () => {
+  const t = document.getElementById('t'); let good = 0, n = 0; const env = [];
+  env.push('secure context (HTTPS): ' + (window.isSecureContext ? 'yes' : 'NO - the game will not start'));
+  try { localStorage.setItem('__ce_qa_probe', '1'); localStorage.removeItem('__ce_qa_probe'); env.push('localStorage: available'); } catch (e) { env.push('localStorage: BLOCKED (' + e.name + ')'); }
+  env.push('IndexedDB: ' + (window.indexedDB ? 'present' : 'MISSING')); env.push('origin: ' + location.origin);
+  for (const [f, [sha, size]] of Object.entries(EXPECTED)) {
+    n++; const tr = t.insertRow(); tr.insertCell().textContent = f; const r = tr.insertCell(); const info = tr.insertCell();
+    try {
+      const res = await fetch(f + '?check=' + Date.now(), { cache: 'no-store' }); const buf = await res.arrayBuffer();
+      const got = window.crypto && crypto.subtle ? hex(await crypto.subtle.digest('SHA-256', buf)) : 'no-crypto';
+      const ok = res.ok && got === sha && buf.byteLength === size; if (ok) good++;
+      r.innerHTML = ok ? '<span class="ok">OK</span>' : '<span class="bad">DIFFERENT</span> (' + res.status + ', ' + buf.byteLength + ' bytes)';
+      info.textContent = (res.headers.get('content-type') || '?') + ' / ' + (res.headers.get('content-encoding') || 'none') + ' / ' + (res.headers.get('cache-control') || '?');
+    } catch (e) { r.innerHTML = '<span class="bad">MISSING</span>'; info.textContent = String(e); }
+  }
+  document.getElementById('env').innerHTML = env.map((x) => '<div>' + x + '</div>').join('');
+  const v = document.getElementById('verdict');
+  if (good === n && window.isSecureContext) { v.innerHTML = '<span class="ok">All ' + n + ' files match the tested QA build.</span>'; document.getElementById('go').style.display = 'block'; }
+  else { v.innerHTML = '<span class="bad">' + (n - good) + ' of ' + n + ' files do not match (or no HTTPS). Do not test - re-upload the site folder.</span>'; }
+})();
+</script></body></html>
